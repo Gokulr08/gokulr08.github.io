@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gokul — Data Analyst Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0d12;--surface:#111520;--surface2:#161b28;--border:#1e2538;
+  --accent:#00e5a0;--accent2:#4f8ef7;--accent3:#f7c948;
+  --text:#e2e8f0;--muted:#6b7a99;--danger:#f76f6f;
+  --mono:'JetBrains Mono',monospace;--display:'Syne',sans-serif;
+}
+body{font-family:var(--mono);background:var(--bg);color:var(--text);font-size:13px;overflow-x:hidden}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #21262d;
+  --border: #30363d;
+  --accent: #00e5a0;
+  --accent2: #4f8ef7;
+  --accent3: #f7c948;
+  --text: #e6edf3;
+  --muted: #7d8590;
+  --danger: #f78166;
+  --mono: 'JetBrains Mono', monospace;
+  --display: 'Syne', sans-serif;
+  --editor-bg: #0a0d12;
+  --input-bg: #0d1117;
+}
+body { font-family: var(--mono); background: var(--editor-bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; flex-direction: column; font-size: 13px; }
+
+/* ── TOP BAR ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; height: 48px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.topbar-logo { font-family: var(--display); font-weight: 800; font-size: 16px; letter-spacing: -.02em; }
+.topbar-logo span { color: var(--accent); }
+.topbar-center { display: flex; gap: 4px; }
+.tab-btn {
+  padding: 6px 16px; border-radius: 4px; border: 1px solid transparent;
+  font-family: var(--mono); font-size: 11px; cursor: pointer;
+  color: var(--muted); background: transparent; transition: all .15s; letter-spacing: .05em;
+}
+.tab-btn.active { background: var(--surface2); border-color: var(--border); color: var(--text); }
+.tab-btn:hover:not(.active) { color: var(--text); }
+.topbar-right { display: flex; gap: 10px; align-items: center; }
+.export-btn {
+  padding: 7px 18px; border-radius: 4px;
+  background: var(--accent); color: #000; border: none;
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  cursor: pointer; letter-spacing: .06em; transition: opacity .15s;
+}
+.export-btn:hover { opacity: .85; }
+.status-pill {
+  font-size: 10px; color: var(--accent); letter-spacing: .06em;
+  display: flex; align-items: center; gap: 5px;
+}
+.dot-live { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+/* ── MAIN LAYOUT ── */
+.main { display: flex; flex: 1; overflow: hidden; }
+
+/* ── EDITOR PANEL ── */
+.editor-panel {
+  width: 380px; flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.editor-tabs {
+  display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.etab {
+  flex: 1; padding: 10px 8px; text-align: center; font-size: 10px; letter-spacing: .06em;
+  color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all .15s; background: transparent; border-top: none; border-left: none; border-right: none;
+  font-family: var(--mono);
+}
+.etab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.etab:hover:not(.active) { color: var(--text); }
+.editor-scroll { flex: 1; overflow-y: auto; padding: 20px; }
+.editor-scroll::-webkit-scrollbar { width: 4px; }
+.editor-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── FORM ELEMENTS ── */
+.field-group { margin-bottom: 24px; }
+.field-group-title {
+  font-size: 10px; letter-spacing: .12em; color: var(--accent);
+  margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+}
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 10px; color: var(--muted); letter-spacing: .06em; margin-bottom: 5px; }
+.field input, .field textarea, .field select {
+  width: 100%; background: var(--input-bg); border: 1px solid var(--border);
+  border-radius: 4px; padding: 8px 10px; color: var(--text);
+  font-family: var(--mono); font-size: 12px; outline: none;
+  transition: border-color .15s; resize: vertical;
+}
+.field input:focus, .field textarea:focus { border-color: var(--accent2); }
+.field textarea { min-height: 70px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* skill level */
+.skill-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.skill-row label { flex: 1; font-size: 11px; color: var(--text); }
+.skill-row input[type=range] { flex: 1; accent-color: var(--accent); }
+.skill-val { font-size: 11px; color: var(--accent); min-width: 32px; text-align: right; }
+
+/* pills editor */
+.pills-edit { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.pill-edit {
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 3px; font-size: 11px;
+  background: var(--surface2); border: 1px solid var(--border);
+}
+.pill-edit .rm { cursor: pointer; color: var(--danger); font-size: 10px; line-height: 1; }
+.pill-add-row { display: flex; gap: 6px; }
+.pill-add-row input { flex: 1; }
+.pill-add-btn {
+  padding: 6px 12px; background: transparent; border: 1px solid var(--border);
+  border-radius: 4px; color: var(--muted); font-family: var(--mono); font-size: 11px;
+  cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.pill-add-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* project editor */
+.project-edit-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 14px; margin-bottom: 10px;
+}
+.project-edit-card .proj-title-row {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+}
+.proj-num { font-size: 10px; color: var(--accent); }
+.proj-del { font-size: 10px; color: var(--danger); cursor: pointer; background: none; border: none; color: var(--danger); font-family: var(--mono); }
+
+/* add project button */
+.add-btn {
+  width: 100%; padding: 10px; border: 1px dashed var(--border); border-radius: 4px;
+  background: transparent; color: var(--muted); font-family: var(--mono); font-size: 11px;
+  cursor: pointer; transition: all .15s; margin-top: 4px;
+}
+.add-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* cert editor */
+.cert-edit { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+.cert-edit input { flex: 1; }
+.cert-edit button { padding: 6px 10px; background: none; border: 1px solid var(--border); border-radius: 4px; color: var(--danger); font-family: var(--mono); font-size: 10px; cursor: pointer; }
+
+/* ── PREVIEW PANEL ── */
+.preview-panel { flex: 1; overflow-y: auto; background: #0a0d12; }
+.preview-panel::-webkit-scrollbar { width: 6px; }
+.preview-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* hidden tab panes */
+.epane { display: none; }
+.epane.active { display: block; }
+
+/* ── PORTFOLIO PREVIEW CSS ── */
+body {
+  --bg: #0a0d12;
+  --surface: #111520;
+  --surface2: #161b28;
+  --border: #1e2538;
+  --accent: #00e5a0;
+  --accent2: #4f8ef7;
+  --accent3: #f7c948;
+  --text: #e2e8f0;
+  --muted: #6b7a99;
+  --danger: #f76f6f;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  padding: 0;
+}
+body section { padding: 60px 48px; border-top: 1px solid var(--border); }
+body .ticker-wrap {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  overflow: hidden; height: 34px; display: flex; align-items: center;
+}
+body .ticker-label {
+  background: var(--accent); color: #000; font-size: 10px; font-weight: 700;
+  padding: 0 12px; height: 100%; display: flex; align-items: center;
+  white-space: nowrap; letter-spacing: .08em; flex-shrink: 0;
+}
+body .ticker-track { display: flex; animation: ticker2 30s linear infinite; white-space: nowrap; }
+@keyframes ticker2 { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+body .ticker-item { padding: 0 24px; font-size: 11px; color: var(--muted); }
+body .ticker-item .val { color: var(--accent); }
+body nav {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 48px; border-bottom: 1px solid var(--border);
+}
+body .nav-logo { font-family: var(--display); font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
+body .nav-logo span { color: var(--accent); }
+body .nav-links { display: flex; gap: 24px; }
+body .nav-links a { color: var(--muted); text-decoration: none; font-size: 11px; letter-spacing: .07em; }
+body .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 48px; align-items: center; border-top: none; }
+body .hero-eyebrow { font-size: 10px; letter-spacing: .14em; color: var(--accent); margin-bottom: 14px; }
+body .hero-name { font-family: var(--display); font-size: clamp(32px,4vw,56px); font-weight: 800; line-height: 1; letter-spacing: -.03em; margin-bottom: 8px; }
+body .hero-name .acc { color: var(--accent); }
+body .hero-title { font-family: var(--display); font-size: 16px; color: var(--muted); margin-bottom: 16px; }
+body .hero-desc { color: var(--muted); font-size: 12px; line-height: 1.8; margin-bottom: 28px; max-width: 420px; }
+body .hero-btns { display: flex; gap: 10px; }
+body .btn { padding: 9px 22px; font-family: var(--mono); font-size: 11px; border-radius: 4px; cursor: pointer; text-decoration: none; border: 1px solid; }
+body .btn-p { background: var(--accent); color: #000; border-color: var(--accent); }
+body .btn-o { background: transparent; color: var(--text); border-color: var(--border); }
+body .hero-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-top: 32px; }
+body .sbox { background: var(--surface); padding: 16px; text-align: center; }
+body .sbox .n { font-family: var(--display); font-size: 24px; font-weight: 800; color: var(--accent); }
+body .sbox .l { font-size: 10px; color: var(--muted); margin-top: 3px; }
+body .terminal { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+body .tbar { background: var(--surface2); padding: 10px 14px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border); }
+body .dot { width: 9px; height: 9px; border-radius: 50%; }
+body .tbody { padding: 20px; font-size: 12px; line-height: 1.9; }
+body .kw { color: #4f8ef7; } body .fn { color: #f7c948; }
+body .str { color: #f4a261; } body .cmt { color: #2e3d58; }
+body .val { color: #00e5a0; } body .prompt { color: var(--accent); }
+body .cursor2 { display: inline-block; width: 7px; height: 12px; background: var(--accent); animation: blink 1s step-start infinite; vertical-align: middle; }
+body .sec-tag { font-size: 10px; letter-spacing: .13em; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+body .sec-tag::before { content:''; display:inline-block; width:20px; height:1px; background:var(--accent); }
+body .sec-title { font-family: var(--display); font-size: clamp(22px,3vw,36px); font-weight: 800; letter-spacing: -.02em; margin-bottom: 10px; }
+body .sec-sub { color: var(--muted); font-size: 12px; max-width: 480px; margin-bottom: 40px; }
+body .skills-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+body .sc-title { font-size: 10px; letter-spacing: .1em; color: var(--muted); margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+body .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+body .pill { padding: 4px 12px; border-radius: 3px; font-size: 11px; font-weight: 500; border: 1px solid; }
+body .pg { background: rgba(0,229,160,.08); color: var(--accent); border-color: rgba(0,229,160,.2); }
+body .pb { background: rgba(79,142,247,.08); color: var(--accent2); border-color: rgba(79,142,247,.2); }
+body .py { background: rgba(247,201,72,.08); color: var(--accent3); border-color: rgba(247,201,72,.2); }
+body .pm { background: var(--surface); color: var(--muted); border-color: var(--border); }
+body .radar-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+body .projects-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+body .pcard { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 22px; position: relative; overflow: hidden; transition: transform .2s, border-color .2s; }
+body .pcard:hover { transform: translateY(-3px); border-color: var(--accent2); }
+body .pcard::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+body .ca::before { background: var(--accent); }
+body .cb::before { background: var(--accent2); }
+body .cc::before { background: var(--accent3); }
+body .ptype { font-size: 9px; letter-spacing: .1em; color: var(--muted); margin-bottom: 10px; }
+body .pname { font-family: var(--display); font-size: 15px; font-weight: 700; margin-bottom: 8px; line-height: 1.2; }
+body .pdesc { font-size: 11px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+body .ptags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+body .ptag { font-size: 9px; padding: 2px 7px; border-radius: 2px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+body .pmeta { font-size: 10px; color: var(--accent); }
+body .os-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+body .oscard { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 18px; transition: border-color .2s; }
+body .oscard:hover { border-color: var(--accent); }
+body .osrepo { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+body .ostitle { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+body .osdesc { font-size: 11px; color: var(--muted); line-height: 1.6; margin-bottom: 12px; }
+body .ospr { font-size: 10px; color: var(--accent); background: rgba(0,229,160,.08); border: 1px solid rgba(0,229,160,.15); padding: 3px 8px; border-radius: 2px; }
+body .certs-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+body .certcard { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 16px; transition: border-color .2s; }
+body .certcard:hover { border-color: var(--accent3); }
+body .certorg { font-size: 9px; letter-spacing: .1em; color: var(--muted); margin-bottom: 4px; }
+body .certname { font-size: 12px; font-weight: 500; line-height: 1.3; }
+body .contact-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+body .contact-quote { font-family: var(--display); font-size: clamp(18px,2.5vw,28px); font-weight: 700; line-height: 1.3; letter-spacing: -.02em; margin-bottom: 24px; }
+body .contact-quote span { color: var(--accent); }
+body .clinks { display: flex; flex-direction: column; gap: 10px; }
+body .clink { display: flex; align-items: center; gap: 12px; color: var(--muted); text-decoration: none; font-size: 12px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; transition: all .2s; }
+body .clink:hover { border-color: var(--accent2); color: var(--accent2); }
+body footer { padding: 24px 48px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+body footer span { color: var(--accent); }
+
+</style>
+</head>
+<body>
+
+    <!-- TICKER -->
+    <div class="ticker-wrap">
+      <div class="ticker-label">DATA</div>
+      <div style="overflow:hidden;flex:1">
+        <div class="ticker-track"><span class="ticker-item">SQL Queries <span class="val">+2000 written</span></span><span class="ticker-item">Python Scripts <span class="val">50+</span></span><span class="ticker-item">Open Source PRs <span class="val">8+ merged</span></span><span class="ticker-item">Power BI Dashboards <span class="val">5+ delivered</span></span><span class="ticker-item">Certifications <span class="val">6 earned</span></span><span class="ticker-item">Status <span class="val">Open to roles</span></span><span class="ticker-item">SQL Queries <span class="val">+2000 written</span></span><span class="ticker-item">Python Scripts <span class="val">50+</span></span><span class="ticker-item">Open Source PRs <span class="val">8+ merged</span></span><span class="ticker-item">Power BI Dashboards <span class="val">5+ delivered</span></span><span class="ticker-item">Certifications <span class="val">6 earned</span></span><span class="ticker-item">Status <span class="val">Open to roles</span></span></div>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <nav>
+      <div class="nav-logo">GO<span>.</span></div>
+      <div class="nav-links">
+        <a>skills</a><a>projects</a><a>open source</a><a>contact</a>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" style="border-top:none;padding:40px 48px">
+      <div>
+        <div class="hero-eyebrow">DATA ANALYST</div>
+        <h1 class="hero-name">Gokul<br><span class="acc">R.</span></h1>
+        <div class="hero-title">Turning raw data into decisions</div>
+        <p class="hero-desc">BCA graduate · TCS Data Analyst · Open source contributor. I work across the full analytics pipeline — from SQL queries and Python transformations to dashboards and storytelling. Based in Chennai, building toward Japan.</p>
+        <div class="hero-btns">
+          <a class="btn btn-p">View Projects</a>
+          <a class="btn btn-o">Get in Touch</a>
+        </div>
+        <div class="hero-stats">
+          <div class="sbox"><div class="n">1+</div><div class="l">Years Experience</div></div>
+          <div class="sbox"><div class="n">8+</div><div class="l">OSS Contributions</div></div>
+          <div class="sbox"><div class="n">6</div><div class="l">Certifications</div></div>
+        </div>
+      </div>
+      <div class="terminal">
+        <div class="tbar">
+          <div class="dot" style="background:#f76f6f"></div>
+          <div class="dot" style="background:#f7c948"></div>
+          <div class="dot" style="background:#00e5a0"></div>
+        </div>
+        <div class="tbody">
+          <div><span class="cmt"># Data Analyst OS — Gokul R.</span></div>
+          <div>&nbsp;</div>
+          <div><span class="kw">import</span> pandas <span class="kw">as</span> pd</div>
+          <div><span class="kw">from</span> sqlalchemy <span class="kw">import</span> create_engine</div>
+          <div>&nbsp;</div>
+          <div>engine = <span class="fn">create_engine</span>(<span class="str">"postgresql://analyst@dw"</span>)</div>
+          <div>df = pd.<span class="fn">read_sql</span>(<span class="str">"SELECT * FROM orders"</span>, engine)</div>
+          <div>&nbsp;</div>
+          <div>insight = df.groupby(<span class="str">'customer_id'</span>)[<span class="str">'revenue'</span>].<span class="fn">sum</span>()</div>
+          <div><span class="fn">print</span>(<span class="str">"High-value customers:"</span>, <span class="fn">len</span>(insight[insight &gt; <span class="val">5000</span>]))</div>
+          <div>&nbsp;</div>
+          <div><span class="prompt">$</span> High-value customers: <span class="val">142</span><span class="cursor2"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section>
+      <div class="sec-tag">TECH STACK</div>
+      <h2 class="sec-title">Skills &amp; Tools</h2>
+      <p class="sec-sub">The full data analytics toolkit — from raw extraction to dashboard delivery.</p>
+      <div class="skills-layout">
+        <div>
+          
+            <div>
+              <div class="sc-title">LANGUAGES</div>
+              <div class="pills"><span class="pill pg">Python</span><span class="pill pg">SQL</span><span class="pill pg">DAX</span><span class="pill pg">Java</span><span class="pill pg">Bash</span></div>
+            </div>
+            <div>
+              <div class="sc-title">PYTHON LIBRARIES</div>
+              <div class="pills"><span class="pill py">pandas</span><span class="pill py">NumPy</span><span class="pill py">Matplotlib</span><span class="pill py">BeautifulSoup</span><span class="pill py">FastAPI</span><span class="pill py">Django</span></div>
+            </div>
+            <div>
+              <div class="sc-title">BI / DATA TOOLS</div>
+              <div class="pills"><span class="pill pb">Power BI</span><span class="pill pb">Apache Superset</span><span class="pill pb">dbt-core</span><span class="pill pb">Excel</span><span class="pill pb">Notion</span></div>
+            </div>
+            <div>
+              <div class="sc-title">DATABASES</div>
+              <div class="pills"><span class="pill pm">PostgreSQL</span><span class="pill pm">MySQL</span><span class="pill pm">SQLite</span></div>
+            </div>
+            <div>
+              <div class="sc-title">CLOUD / DEVOPS</div>
+              <div class="pills"><span class="pill pm">AWS S3</span><span class="pill pm">AWS Lambda</span><span class="pill pm">Git</span><span class="pill pm">GitHub Actions</span><span class="pill pm">Linux</span></div>
+            </div>
+        </div>
+        <div class="radar-wrap">
+          <div style="font-size:10px;color:var(--muted);letter-spacing:.07em;margin-bottom:14px">SKILL RADAR</div>
+          <canvas id="radarCanvas" style="max-height: 280px; display: block; box-sizing: border-box; height: 280px; width: 659px;" width="824" height="350"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section>
+      <div class="sec-tag">WORK</div>
+      <h2 class="sec-title">Projects</h2>
+      <p class="sec-sub">End-to-end analytics builds — ingestion, cleaning, analysis, and delivery.</p>
+      <div class="projects-grid">
+        
+          <div class="pcard ca">
+            <div class="ptype">END-TO-END PIPELINE</div>
+            <div class="pname">E-Commerce Analytics Pipeline</div>
+            <p class="pdesc">Full data analytics workflow — ingestion, cleaning with pandas, SQL analysis using CTEs and window functions, delivered as a Power BI dashboard.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">pandas</span><span class="ptag">PostgreSQL</span><span class="ptag">Power BI</span><span class="ptag">CTEs</span></div>
+            <div class="pmeta">▲ Covers full analyst workflow</div>
+          </div>
+          <div class="pcard cb">
+            <div class="ptype">WEB SCRAPING + STORAGE</div>
+            <div class="pname">Scrapit — PostgreSQL Backend</div>
+            <p class="pdesc">Open source contribution — implemented a full PostgreSQL storage backend so scraped data persists to a database. Added YAML configs for Wikipedia, Hacker News, Stack Overflow.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">PostgreSQL</span><span class="ptag">YAML</span><span class="ptag">BeautifulSoup</span><span class="ptag">Open Source</span></div>
+            <div class="pmeta">▲ 3 PRs merged to main</div>
+          </div>
+          <div class="pcard cc">
+            <div class="ptype">MEDICAL DATA EXTRACTION</div>
+            <div class="pname">Medical Report OCR Tool</div>
+            <p class="pdesc">Automated extraction from scanned medical PDFs using OpenCV and Tesseract OCR. Output normalized into pandas DataFrames for downstream analysis.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">OpenCV</span><span class="ptag">Tesseract</span><span class="ptag">pandas</span><span class="ptag">AWS S3</span></div>
+            <div class="pmeta">▲ Reduced manual data entry significantly</div>
+          </div>
+          <div class="pcard ca">
+            <div class="ptype">API INTEGRATION</div>
+            <div class="pname">Real-Time User Tracking System</div>
+            <p class="pdesc">Polling system that hits an external API every minute to track user activity, stores it in a structured database, and surfaces trends via a dashboard.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">FastAPI</span><span class="ptag">AWS Lambda</span><span class="ptag">PostgreSQL</span></div>
+            <div class="pmeta">▲ Minute-level data granularity</div>
+          </div>
+          <div class="pcard cb">
+            <div class="ptype">SQL PRACTICE</div>
+            <div class="pname">Sakila DB — 50 Query Set</div>
+            <p class="pdesc">Self-built 50-question SQL practice set using the Sakila database. Covers CTEs, window functions, complex JOINs, aggregations, and subqueries.</p>
+            <div class="ptags"><span class="ptag">MySQL</span><span class="ptag">CTEs</span><span class="ptag">Window Functions</span><span class="ptag">Joins</span></div>
+            <div class="pmeta">▲ 50 queries across all difficulty levels</div>
+          </div>
+          <div class="pcard cc">
+            <div class="ptype">NOTION + RAG</div>
+            <div class="pname">Personal Knowledge OS</div>
+            <p class="pdesc">Notion workspace with MCP integration — storing project case studies, certifications, tech stack tables. Exploring RAG-based summarization on top of personal notes.</p>
+            <div class="ptags"><span class="ptag">Notion</span><span class="ptag">MCP</span><span class="ptag">RAG</span><span class="ptag">Python</span></div>
+            <div class="pmeta">▲ Full personal career workspace</div>
+          </div>
+      </div>
+    </section>
+
+    <!-- OPEN SOURCE -->
+    <section>
+      <div class="sec-tag">CONTRIBUTIONS</div>
+      <h2 class="sec-title">Open Source</h2>
+      <p class="sec-sub">Real PRs, real codebases — building in public.</p>
+      <div class="os-grid">
+        
+          <div class="oscard">
+            <div class="osrepo">joaobenedetmachado / scrapit</div>
+            <div class="ostitle">PostgreSQL Storage Backend</div>
+            <p class="osdesc">Full database storage layer — connection pooling, table creation, and upsert logic.</p>
+            <span class="ospr">PR merged · Python · psycopg2</span>
+          </div>
+          <div class="oscard">
+            <div class="osrepo">joaobenedetmachado / scrapit</div>
+            <div class="ostitle">YAML Scraper Directives</div>
+            <p class="osdesc">Ready-to-use YAML configs for Wikipedia, Hacker News, and Stack Overflow.</p>
+            <span class="ospr">PR merged · YAML · CSS selectors</span>
+          </div>
+          <div class="oscard">
+            <div class="osrepo">joaobenedetmachado / scrapit</div>
+            <div class="ostitle">README — Transform Docs</div>
+            <p class="osdesc">Documented the transforms system with clear examples, improving new contributor onboarding.</p>
+            <span class="ospr">PR merged · Documentation</span>
+          </div>
+          <div class="oscard">
+            <div class="osrepo">apache / superset · dbt-core · pandas</div>
+            <div class="ostitle">Exploring Contributions</div>
+            <p class="osdesc">Actively exploring issues in Apache Superset, dbt-core, and pandas.</p>
+            <span class="ospr">In progress · Issues triaged</span>
+          </div>
+      </div>
+    </section>
+
+    <!-- CERTIFICATIONS -->
+    <section>
+      <div class="sec-tag">CREDENTIALS</div>
+      <h2 class="sec-title">Certifications</h2>
+      <p class="sec-sub">Formal validation of the stack I use every day.</p>
+      <div class="certs-grid">
+        
+          <div class="certcard">
+            <div style="font-size:24px;margin-bottom:8px">⊞</div>
+            <div class="certorg">MICROSOFT</div>
+            <div class="certname">PL-300 Power BI Data Analyst</div>
+          </div>
+          <div class="certcard">
+            <div style="font-size:24px;margin-bottom:8px">☁</div>
+            <div class="certorg">MICROSOFT</div>
+            <div class="certname">DP-900 Azure Data Fundamentals</div>
+          </div>
+          <div class="certcard">
+            <div style="font-size:24px;margin-bottom:8px">⚙</div>
+            <div class="certorg">MICROSOFT</div>
+            <div class="certname">AZ-204 Azure Developer Associate</div>
+          </div>
+          <div class="certcard">
+            <div style="font-size:24px;margin-bottom:8px">◈</div>
+            <div class="certorg">GITHUB</div>
+            <div class="certname">GH-200 GitHub Foundations</div>
+          </div>
+          <div class="certcard">
+            <div style="font-size:24px;margin-bottom:8px">∑</div>
+            <div class="certorg">NPTEL</div>
+            <div class="certname">Data Analytics with Python</div>
+          </div>
+          <div class="certcard">
+            <div style="font-size:24px;margin-bottom:8px">◎</div>
+            <div class="certorg">NSDC</div>
+            <div class="certname">Data Analytics with Python</div>
+          </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section>
+      <div class="contact-layout">
+        <div>
+          <div class="sec-tag">CONTACT</div>
+          <div class="contact-quote">Let's build something <span>meaningful</span> with data.</div>
+          <div class="clinks">
+            <a class="clink" href="https://github.com/gokulr08">⌥ github.com/gokulr08</a>
+            <a class="clink" href="https://linkedin.com/in/gokulr">◈ linkedin.com/in/gokulr</a>
+            <a class="clink" href="https://leetcode.com/gokulr08">∑ leetcode.com/gokulr08</a>
+            <a class="clink" href="mailto:gokul@email.com">@ gokul@email.com</a>
+          </div>
+        </div>
+        <div class="terminal">
+          <div class="tbar">
+            <div class="dot" style="background:#f76f6f"></div>
+            <div class="dot" style="background:#f7c948"></div>
+            <div class="dot" style="background:#00e5a0"></div>
+          </div>
+          <div class="tbody" style="font-size:12px">
+            <div style="color:#2e3d58">// about.json</div>
+            <div>{</div>
+            <div>&nbsp;&nbsp;<span class="str">"name"</span>: <span class="val">"Gokul R."</span>,</div>
+            <div>&nbsp;&nbsp;<span class="str">"role"</span>: <span class="val">"Data Analyst"</span>,</div>
+            <div>&nbsp;&nbsp;<span class="str">"location"</span>: <span class="val">"Chennai, India"</span>,</div>
+            <div>&nbsp;&nbsp;<span class="str">"goal"</span>: <span class="val">"Building toward Japan 🇯🇵"</span>,</div>
+            <div>&nbsp;&nbsp;<span class="str">"education"</span>: <span class="val">"BCA 2023 → MCA"</span>,</div>
+            <div>&nbsp;&nbsp;<span class="str">"company"</span>: <span class="val">"TCS — Data Analyst"</span>,</div>
+            <div>&nbsp;&nbsp;<span class="str">"open_source"</span>: <span class="kw">true</span>,</div>
+            <div>&nbsp;&nbsp;<span class="str">"available"</span>: <span class="kw">true</span></div>
+            <div>}<span class="cursor2"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>© 2025 Gokul R. · Data Analyst · Chennai, India</div>
+      <div><span>built with data · driven by curiosity</span></div>
+    </footer>
+  
+<script>
+// Rebuild radar chart on load
+document.addEventListener('DOMContentLoaded', function() {
+  const canvas = document.getElementById('radarCanvas');
+  if(canvas && window.Chart) {
+    new Chart(canvas, {
+      type:'radar',
+      data:{
+        labels:["SQL","Python","Data Viz","ETL/Pipeline","Statistics","Cloud (AWS)","Open Source"],
+        datasets:[{
+          data:[88,82,75,70,65,60,72],
+          backgroundColor:'rgba(0,229,160,0.1)',
+          borderColor:'#00e5a0',
+          pointBackgroundColor:'#00e5a0',
+          borderWidth:1.5,pointRadius:3
+        }]
+      },
+      options:{responsive:true,plugins:{legend:{display:false}},
+        scales:{r:{min:0,max:100,ticks:{display:false},
+          grid:{color:'#1e2538'},angleLines:{color:'#1e2538'},
+          pointLabels:{color:'#6b7a99',font:{size:10,family:"'JetBrains Mono'"}}}}}
+    });
+  }
+});
+</script>
+</body>
+</html>
